@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -34,25 +35,22 @@ const AFTER_SERVICES = [
   { href: "/projets",      label: "Nos Projets" },
   { href: "/opportunites", label: "Opportunités" },
   { href: "/actualites",   label: "Actualités" },
-  { href: "/contact",      label: "Contact" },
 ] as const;
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function MadibaLogo() {
   return (
-    <Link href="/" className="flex flex-col leading-none" aria-label="Madiba Group — accueil">
-      <div className="flex items-baseline gap-2">
-        <span className="font-cormorant text-2xl lg:text-3xl font-bold tracking-widest text-gold">
-          MADIBA
-        </span>
-        <span className="font-cormorant text-xl lg:text-2xl font-bold tracking-widest text-white">
-          GROUP
-        </span>
-      </div>
-      <span className="hidden xl:block text-[9px] tracking-[0.22em] uppercase text-white/50 mt-0.5">
-        Une entreprise et un service de qualité
-      </span>
+    <Link href="/" aria-label="Madiba Group SARL — accueil">
+      <Image
+        src="/images/logo.png"
+        alt="Madiba Group SARL"
+        width={180}
+        height={108}
+        className="h-[100px] w-auto object-contain"
+        style={{ background: "transparent" }}
+        priority
+      />
     </Link>
   );
 }
@@ -119,7 +117,7 @@ export function Header() {
         role="banner"
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isTransparent
-            ? "bg-transparent py-5"
+            ? "bg-navy py-5"
             : "bg-navy/95 backdrop-blur-md shadow-lg py-3"
         }`}
       >

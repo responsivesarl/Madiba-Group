@@ -17,9 +17,9 @@ const config: Config = {
           dark: "#9B7A2E",
         },
         navy: {
-          DEFAULT: "#1A1A2E",
-          light: "#252545",
-          dark: "#0D0D1A",
+          DEFAULT: "#1B2B6E",
+          light: "#28408C",
+          dark: "#0F1A4A",
         },
         cream: {
           DEFAULT: "#F5F0E8",

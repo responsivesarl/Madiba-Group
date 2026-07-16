@@ -247,8 +247,9 @@ export function Footer() {
             <div className="flex gap-3 mb-7">
               <FileText size={15} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-xs text-white/35 leading-relaxed">
-                <p>RCCM&nbsp;: RC/DLN/2023/B/</p>
+                <p>RCCM&nbsp;: RC / DLN / 2023 / B</p>
                 <p>NIU&nbsp;: M112316257378H</p>
+                <p>Capital&nbsp;: 10 000 000 FCFA</p>
               </div>
             </div>
 

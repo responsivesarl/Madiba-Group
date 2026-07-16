@@ -14,14 +14,14 @@ export const metadata: Metadata = {
 // ─── Contact info ─────────────────────────────────────────────────────────────
 
 const PHONES = [
-  { label: "Commercial", number: "+237 6 50 60 64 78", href: "tel:+237650606478" },
-  { label: "Direction", number: "+237 6 55 XX XX XX", href: "tel:+237655XXXXXX" },
-  { label: "Fixe", number: "+237 2 33 XX XX XX", href: "tel:+237233XXXXXX" },
+  { label: "Mobile 1", number: "+237 650 606 478", href: "tel:+237650606478" },
+  { label: "Mobile 2", number: "+237 676 083 127", href: "tel:+237676083127" },
+  { label: "Mobile 3", number: "+237 686 183 777", href: "tel:+237686183777" },
 ];
 
 const HOURS = [
-  { day: "Lundi – Vendredi", time: "8h00 – 18h00" },
-  { day: "Samedi", time: "9h00 – 13h00" },
+  { day: "Lundi – Vendredi", time: "08h30 – 17h45" },
+  { day: "Samedi", time: "Fermé" },
   { day: "Dimanche", time: "Fermé" },
 ];
 
@@ -176,15 +176,15 @@ export default function ContactPage() {
                       <dl className="space-y-1">
                         <div className="flex gap-3 text-sm">
                           <dt className="text-gray-400 w-14 shrink-0">RCCM</dt>
-                          <dd className="text-navy font-mono text-xs">RC/DLA/2023/B/XXXX</dd>
+                          <dd className="text-navy font-mono text-xs">RC / DLN / 2023 / B</dd>
                         </div>
                         <div className="flex gap-3 text-sm">
                           <dt className="text-gray-400 w-14 shrink-0">NIU</dt>
-                          <dd className="text-navy font-mono text-xs">M023XXXXXXXXX</dd>
+                          <dd className="text-navy font-mono text-xs">M112316257378H</dd>
                         </div>
                         <div className="flex gap-3 text-sm">
                           <dt className="text-gray-400 w-14 shrink-0">Capital</dt>
-                          <dd className="text-navy text-xs">1 000 000 FCFA</dd>
+                          <dd className="text-gold font-medium text-xs">10 000 000 FCFA</dd>
                         </div>
                       </dl>
                     </div>

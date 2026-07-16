@@ -15,7 +15,7 @@ const SLIDES = [
     cta1: { label: "Découvrir nos projets", href: "/projets" },
     cta2: { label: "Nous contacter", href: "/contact" },
     image: "/images/hero-1.jpg",
-    bg: "from-[#0D0D1A] via-[#1A1A2E] to-[#0D1020]",
+    bg: "from-[#101D4B] via-[#1B2B6E] to-[#101D4B]",
   },
   {
     id: 1,
@@ -25,7 +25,7 @@ const SLIDES = [
     cta1: { label: "Voir les opportunités", href: "/opportunites" },
     cta2: { label: "En savoir plus", href: "/a-propos" },
     image: "/images/hero-2.jpg",
-    bg: "from-[#101820] via-[#1A2530] to-[#0A1018]",
+    bg: "from-[#1B2B6E] via-[#253E8C] to-[#101D4B]",
   },
   {
     id: 2,
@@ -35,7 +35,7 @@ const SLIDES = [
     cta1: { label: "Nos services", href: "/services" },
     cta2: { label: "Prendre rendez-vous", href: "/contact" },
     image: "/images/hero-3.jpg",
-    bg: "from-[#0A1520] via-[#0D1A28] to-[#0A1015]",
+    bg: "from-[#101D4B] via-[#1B2B6E] to-[#152260]",
   },
 ] as const;
 
