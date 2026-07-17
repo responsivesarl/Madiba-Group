@@ -46,7 +46,7 @@ function MadibaLogo() {
         alt="Madiba Group SARL"
         width={180}
         height={108}
-        className="h-[100px] w-auto object-contain"
+        className="h-16 lg:h-[100px] w-auto object-contain"
         style={{ background: "transparent" }}
         priority
       />
@@ -279,7 +279,7 @@ export function Header() {
             aria-modal="true"
           >
             {/* Top spacer matches header height */}
-            <div className="h-[72px] shrink-0" />
+            <div className="h-[88px] shrink-0" />
 
             <nav className="flex flex-col px-6 pt-4 pb-12 flex-1">
               {/* Before-services links */}
