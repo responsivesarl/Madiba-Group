@@ -34,7 +34,6 @@ const BEFORE_SERVICES = [
 const AFTER_SERVICES = [
   { href: "/projets",      label: "Nos Projets" },
   { href: "/opportunites", label: "Opportunités" },
-  { href: "/actualites",   label: "Actualités" },
 ] as const;
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
