@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const PHONES = [
   { label: "Mobile 1", number: "+237 650 606 478", href: "tel:+237650606478" },
-  { label: "Mobile 2", number: "+237 676 083 127", href: "tel:+237676083127" },
+  { label: "Mobile 2", number: "+237 674 939 454", href: "tel:+237674939454" },
   { label: "Mobile 3", number: "+237 686 183 777", href: "tel:+237686183777" },
 ];
 
