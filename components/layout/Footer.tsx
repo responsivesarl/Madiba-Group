@@ -10,7 +10,6 @@ const QUICK_LINKS = [
   { href: "/services",   label: "Nos Services" },
   { href: "/projets",    label: "Nos Projets" },
   { href: "/opportunites", label: "Opportunités" },
-  { href: "/actualites", label: "Actualités" },
   { href: "/contact",    label: "Contact" },
 ] as const;
 
@@ -24,8 +23,7 @@ const SERVICES = [
 
 const PHONES = [
   { display: "+237 650 606 478", tel: "+237650606478" },
-  { display: "+237 674 939 454", tel: "+237674939454" },
-  { display: "+237 686 183 777", tel: "+237686183777" },
+  { display: "+237 674 949 454", tel: "+237674949454" },
 ] as const;
 
 const SECTORS = ["Promotion Immobilière", "Finance", "Culture"] as const;
