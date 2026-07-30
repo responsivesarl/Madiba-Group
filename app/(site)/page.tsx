@@ -5,6 +5,7 @@ import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ProjectsCarousel } from "@/components/sections/ProjectsCarousel";
 import { WhyMadibaSection } from "@/components/sections/WhyMadibaSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
+import { PartnersSection } from "@/components/sections/PartnersSection";
 import { CTASection } from "@/components/sections/CTASection";
 import { createServerClient } from "@/lib/supabase";
 import type { Project, Testimonial } from "@/lib/types";
@@ -48,6 +49,7 @@ export default async function HomePage() {
       <ProjectsCarousel projects={projects} />
       <WhyMadibaSection />
       <TestimonialsSection testimonials={testimonials} />
+      <PartnersSection />
       <CTASection />
     </>
   );
