@@ -5,13 +5,13 @@ import { FadeInUp } from "@/components/ui/FadeInUp";
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const PARTNERS = [
-  { name: "SCI MSEM",          logo: "/images/partners/sci-msem.png" },
-  { name: "Immobiliz Cameroon", logo: "/images/partners/immobiliz.png" },
-  { name: "PAMS Construction", logo: "/images/partners/pams-construction.png" },
-  { name: "ADCO Group",        logo: "/images/partners/adco-group.png" },
-  { name: "CCA Bank",          logo: "/images/partners/cca-bank.png" },
-  { name: "Ville de Douala",   logo: "/images/partners/ville-douala.png" },
-  { name: "Bakógo Mitín Nzangwa", logo: "/images/partners/bakogo.png" },
+  { name: "SCI MSEM",          logo: "/images/partners/sci-msem.jpg" },
+  { name: "Immobiliz Cameroon", logo: "/images/partners/immobiliz.jpg" },
+  { name: "PAMS Construction", logo: "/images/partners/pams-construction.jpg" },
+  { name: "ADCO Group",        logo: "/images/partners/adco-group.jpg" },
+  { name: "CCA Bank",          logo: "/images/partners/cca-bank.jpg" },
+  { name: "Ville de Douala",   logo: "/images/partners/ville-douala.jpg" },
+  { name: "Bakógo Mitín Nzangwa", logo: "/images/partners/bakogo.jpg" },
 ] as const;
 
 // ─── Logo tile ────────────────────────────────────────────────────────────────
