@@ -10,6 +10,7 @@ const QUICK_LINKS = [
   { href: "/services",   label: "Nos Services" },
   { href: "/projets",    label: "Nos Projets" },
   { href: "/opportunites", label: "Opportunités" },
+  { href: "/actualites", label: "Blog" },
   { href: "/contact",    label: "Contact" },
 ] as const;
 
