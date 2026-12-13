@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Download, MapPin, Home, Users } from "lucide-react";
+import { Check, Download, MapPin, Home, Users, Wallet } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { FadeInUp } from "@/components/ui/FadeInUp";
 import { ProjectBadge } from "@/components/ui/Badge";
@@ -11,7 +11,8 @@ import { createServerClient } from "@/lib/supabase";
 import { createAdminClient } from "@/lib/supabase";
 import { formatPrix } from "@/lib/utils";
 import type { Project } from "@/lib/types";
-import { PROJECTS_DATA, STATUS_LABELS } from "../_data";
+import { PROJECTS_DATA, STATUS_LABELS, formatLocation } from "../_data";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 
 // ─── Data helpers ──────────────────────────────────────────────────────────────
 
@@ -75,15 +76,51 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
   ]);
   if (!project) notFound();
 
+  const where = formatLocation(project);
   const mapsUrl = project.lat && project.lng
     ? `https://maps.google.com/maps?q=${project.lat},${project.lng}&output=embed&z=15`
-    : `https://maps.google.com/maps?q=${encodeURIComponent(`${project.location}, ${project.city}, Cameroun`)}&output=embed&z=15`;
+    : where
+      ? `https://maps.google.com/maps?q=${encodeURIComponent(`${where}, Cameroun`)}&output=embed&z=15`
+      : null;
+
+  const prixLabel = project.prix_a_partir > 0
+    ? `${formatPrix(project.prix_a_partir)}${project.prix_suffix ? ` ${project.prix_suffix}` : ""}`
+    : null;
+
+  const stats = [
+    project.surface_totale > 0 && {
+      icon: Home, label: "Surface totale", value: `${project.surface_totale.toLocaleString("fr-FR")} m²`,
+    },
+    project.nombre_logements > 0 && {
+      icon: Users, label: "Logements", value: `${project.nombre_logements} unités`,
+    },
+    where && { icon: MapPin, label: "Localisation", value: where },
+    prixLabel && { icon: Wallet, label: "À partir de", value: prixLabel },
+    {
+      label: "Statut",
+      value: STATUS_LABELS[project.status],
+      badge: <ProjectBadge status={project.status} />,
+    },
+  ].filter(Boolean) as {
+    icon?: typeof Home; label: string; value: string; badge?: React.ReactNode;
+  }[];
+
+  const keyPoints = project.highlights?.length
+    ? project.highlights
+    : [
+        project.surface_totale > 0 && `${project.surface_totale.toLocaleString("fr-FR")} m² de surface totale`,
+        project.nombre_logements > 0 && `${project.nombre_logements} unités`,
+        where,
+        prixLabel ? `À partir de ${prixLabel}` : "Prix sur demande",
+      ].filter(Boolean) as string[];
+
+  const paragraphs = project.description.split(/\n\s*\n/).filter((t) => t.trim());
 
   return (
     <>
       <PageHero
         title={project.title}
-        subtitle={project.short_description ?? `${project.location}, ${project.city}`}
+        subtitle={project.tagline ?? project.short_description ?? where ?? undefined}
         breadcrumbs={[
           { label: "Accueil", href: "/" },
           { label: "Nos Projets", href: "/projets" },
@@ -98,18 +135,9 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
       {/* Stats bar */}
       <section className="bg-navy py-10">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {[
-              { icon: Home, label: "Surface totale", value: `${project.surface_totale.toLocaleString("fr-FR")} m²` },
-              { icon: Users, label: "Logements", value: `${project.nombre_logements} unités` },
-              { icon: MapPin, label: "Localisation", value: `${project.location}, ${project.city}` },
-              {
-                label: "Statut",
-                value: STATUS_LABELS[project.status],
-                badge: <ProjectBadge status={project.status} />,
-              },
-            ].map(({ icon: Icon, label, value, badge }) => (
-              <div key={label} className="flex flex-col items-center gap-2">
+          <div className="flex flex-wrap justify-center gap-x-12 gap-y-6 md:gap-x-20 text-center">
+            {stats.map(({ icon: Icon, label, value, badge }) => (
+              <div key={label} className="flex flex-col items-center gap-2 min-w-[8rem]">
                 {Icon && <Icon size={20} className="text-gold" aria-hidden="true" />}
                 <p className="text-white/50 text-xs uppercase tracking-wider">{label}</p>
                 {badge ?? <p className="text-white font-cormorant text-lg font-bold">{value}</p>}
@@ -165,13 +193,22 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                     Description du projet
                   </h2>
                   <div className="h-0.5 w-12 bg-gold mb-6" />
-                  <p className="text-gray-500 leading-relaxed">{project.description}</p>
+                  {project.tagline && (
+                    <p className="font-cormorant text-2xl text-navy font-semibold mb-5">
+                      {project.tagline}
+                    </p>
+                  )}
+                  <div className="space-y-4">
+                    {paragraphs.map((text, i) => (
+                      <p key={i} className="text-gray-500 leading-relaxed">{text}</p>
+                    ))}
+                  </div>
 
-                  {project.prix_a_partir > 0 && (
-                    <div className="mt-6 flex items-center gap-3">
+                  {prixLabel && (
+                    <div className="mt-6 flex flex-wrap items-baseline gap-3">
                       <span className="text-gray-400 text-sm">Prix à partir de</span>
                       <span className="font-cormorant text-2xl font-bold text-gold">
-                        {formatPrix(project.prix_a_partir)}
+                        {prixLabel}
                       </span>
                     </div>
                   )}
@@ -179,6 +216,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
               </FadeInUp>
 
               {/* Maps embed */}
+              {mapsUrl && (
               <FadeInUp delay={0.1}>
                 <div>
                   <h2 className="font-cormorant text-3xl font-bold text-navy mb-2">Localisation</h2>
@@ -195,10 +233,11 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                   </div>
                   <p className="text-gray-400 text-xs mt-2">
                     <MapPin size={11} className="inline mr-1" aria-hidden="true" />
-                    {project.location}, {project.city}, Cameroun
+                    {where}, Cameroun
                   </p>
                 </div>
               </FadeInUp>
+              )}
             </div>
 
             {/* Right: form + brochure */}
@@ -235,14 +274,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                     Points clés
                   </p>
                   <ul className="space-y-3">
-                    {[
-                      `${project.surface_totale.toLocaleString("fr-FR")} m² de surface totale`,
-                      `${project.nombre_logements} unités`,
-                      `${project.location}, ${project.city}`,
-                      project.prix_a_partir > 0
-                        ? `À partir de ${formatPrix(project.prix_a_partir)}`
-                        : "Prix sur demande",
-                    ].map((item) => (
+                    {keyPoints.map((item) => (
                       <li key={item} className="flex items-start gap-2.5 text-sm text-white/70">
                         <Check size={13} className="text-gold shrink-0 mt-0.5" aria-hidden="true" />
                         {item}
@@ -273,15 +305,14 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                     href={`/projets/${p.slug}`}
                     className="group block bg-white border border-gray-100 hover:border-gold/30 hover:shadow-md transition-all duration-300 overflow-hidden"
                   >
-                    <div className="relative aspect-[4/3] bg-cream-dark overflow-hidden">
-                      {p.cover_image && (
-                        <img
-                          src={p.cover_image}
-                          alt={p.title}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <div className="absolute top-3 left-3">
+                    <div className="relative aspect-[4/3] bg-navy overflow-hidden">
+                      <ProjectMedia
+                        src={p.cover_image}
+                        alt={p.title}
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        hoverZoom
+                      />
+                      <div className="absolute top-3 left-3 z-10">
                         <ProjectBadge status={p.status} />
                       </div>
                     </div>
@@ -289,10 +320,12 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
                       <h3 className="font-cormorant text-lg font-bold text-navy mb-1 group-hover:text-gold transition-colors">
                         {p.title}
                       </h3>
-                      <p className="text-gray-400 text-xs flex items-center gap-1">
-                        <MapPin size={10} aria-hidden="true" />
-                        {p.location}, {p.city}
-                      </p>
+                      {formatLocation(p) && (
+                        <p className="text-gray-400 text-xs flex items-center gap-1">
+                          <MapPin size={10} aria-hidden="true" />
+                          {formatLocation(p)}
+                        </p>
+                      )}
                     </div>
                   </Link>
                 </FadeInUp>

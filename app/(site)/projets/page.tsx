@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight, Expand } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FadeInUp } from "@/components/ui/FadeInUp";
 import { ProjectBadge } from "@/components/ui/Badge";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { CTASection } from "@/components/sections/CTASection";
 import { createServerClient } from "@/lib/supabase";
 import { formatPrix } from "@/lib/utils";
 import type { Project } from "@/lib/types";
-import { PROJECTS_DATA, STATUS_LABELS } from "./_data";
+import { PROJECTS_DATA, STATUS_LABELS, formatLocation } from "./_data";
 
 export const metadata: Metadata = {
   title: "Nos Projets",
@@ -71,54 +71,67 @@ function FilterTabs({ current }: { current: string }) {
 // ─── Project card ─────────────────────────────────────────────────────────────
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const where = formatLocation(project);
+
   return (
     <FadeInUp delay={index * 0.08}>
-      <article className="group bg-white border border-gray-100 hover:border-gold/30 hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col h-full">
+      <article className="group bg-white border border-gray-100 hover:border-gold/30 hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col h-full">
         <Link
           href={`/projets/${project.slug}`}
-          className="block relative aspect-[4/3] overflow-hidden bg-cream-dark shrink-0"
+          className="block relative aspect-[4/5] overflow-hidden bg-navy shrink-0"
+          aria-label={`Voir le projet ${project.title}`}
         >
-          {project.cover_image && (
-            <Image
-              src={project.cover_image}
-              alt={project.title}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/60 via-transparent to-transparent" />
+          <ProjectMedia
+            src={project.cover_image}
+            alt={project.title}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            hoverZoom
+          />
 
-          <div className="absolute top-4 left-4">
+          <div className="absolute top-4 left-4 z-10">
             <ProjectBadge status={project.status} />
           </div>
 
-          {project.prix_a_partir > 0 && (
-            <div className="absolute bottom-4 left-4">
-              <p className="text-white/70 text-[10px] uppercase tracking-wider">À partir de</p>
-              <p className="text-white font-cormorant text-xl font-bold leading-none">
-                {formatPrix(project.prix_a_partir)}
-              </p>
-            </div>
-          )}
+          <span className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 bg-navy/80 backdrop-blur-sm text-white text-[11px] uppercase tracking-wider px-3 py-1.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            <Expand size={12} aria-hidden="true" />
+            Découvrir
+          </span>
         </Link>
 
         <div className="p-6 flex flex-col flex-1">
           <Link href={`/projets/${project.slug}`}>
-            <h2 className="font-cormorant text-xl font-bold text-navy mb-2 leading-tight group-hover:text-gold transition-colors">
+            <h2 className="font-cormorant text-2xl font-bold text-navy leading-tight group-hover:text-gold transition-colors">
               {project.title}
             </h2>
           </Link>
 
-          <div className="flex items-center gap-1.5 text-gray-400 text-sm mb-4">
-            <MapPin size={12} aria-hidden="true" />
-            <span>{project.location}, {project.city}</span>
-          </div>
+          {project.tagline && (
+            <p className="text-gold text-sm italic mt-1">{project.tagline}</p>
+          )}
+
+          {where && (
+            <div className="flex items-center gap-1.5 text-gray-400 text-sm mt-2">
+              <MapPin size={12} aria-hidden="true" />
+              <span>{where}</span>
+            </div>
+          )}
 
           {project.short_description && (
-            <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-5 flex-1">
+            <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 mt-4 mb-5 flex-1">
               {project.short_description}
             </p>
+          )}
+
+          {project.prix_a_partir > 0 && (
+            <div className="mb-5 border-l-2 border-gold pl-3">
+              <p className="text-gray-400 text-[10px] uppercase tracking-wider">À partir de</p>
+              <p className="text-navy font-cormorant text-xl font-bold leading-tight">
+                {formatPrix(project.prix_a_partir)}
+                {project.prix_suffix && (
+                  <span className="text-gray-400 text-sm font-sans font-normal"> {project.prix_suffix}</span>
+                )}
+              </p>
+            </div>
           )}
 
           {project.status === "en_cours" && project.progress_percent > 0 && (
@@ -142,7 +155,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
           <Link
             href={`/projets/${project.slug}`}
-            className="group/btn inline-flex items-center gap-2 text-gold hover:text-gold-dark text-sm font-medium transition-colors"
+            className="group/btn mt-auto inline-flex items-center gap-2 text-gold hover:text-gold-dark text-sm font-medium transition-colors"
           >
             Voir le détail
             <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />

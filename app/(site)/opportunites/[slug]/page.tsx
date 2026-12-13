@@ -5,13 +5,24 @@ import { MapPin, Maximize2, Phone } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { FadeInUp } from "@/components/ui/FadeInUp";
 import { PropertyStatutBadge, PropertyTypeBadge } from "@/components/ui/Badge";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { ProjectGallery } from "@/app/(site)/projets/[slug]/_components/ProjectGallery";
 import { PropertyForms } from "./_components/PropertyForms";
 import { createServerClient } from "@/lib/supabase";
 import { createAdminClient } from "@/lib/supabase";
-import { formatPrix, getWhatsAppLink, truncate } from "@/lib/utils";
+import { getWhatsAppLink, truncate } from "@/lib/utils";
 import type { Property } from "@/lib/types";
-import { PROPERTIES_DATA, TYPE_LABELS, STATUT_LABELS } from "../_data";
+import {
+  PROPERTIES_DATA,
+  TYPE_LABELS,
+  STATUT_LABELS,
+  formatPropertyLocation,
+  formatPropertyPrix,
+  formatPrixMax,
+  formatPrixPhrase,
+  formatSuperficie,
+  prixLabel,
+} from "../_data";
 
 // ─── Data helpers ──────────────────────────────────────────────────────────────
 
@@ -83,21 +94,32 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
   ]);
   if (!property) notFound();
 
+  const where = formatPropertyLocation(property);
+  const prixMax = formatPrixMax(property);
+  const superficie = formatSuperficie(property);
+
+  // Carte affichée seulement si la position est connue (coordonnées ou ville)
   const mapsUrl =
     property.lat && property.lng
       ? `https://maps.google.com/maps?q=${property.lat},${property.lng}&output=embed&z=15`
-      : `https://maps.google.com/maps?q=${encodeURIComponent(
-          `${property.quartier}, ${property.city}, Cameroun`
-        )}&output=embed&z=15`;
+      : property.city
+        ? `https://maps.google.com/maps?q=${encodeURIComponent(`${where}, Cameroun`)}&output=embed&z=13`
+        : null;
 
-  const whatsappMsg = `Bonjour, je suis intéressé(e) par ce bien : ${property.title} (${property.quartier}, ${property.city}). Prix : ${formatPrix(property.prix)}. Merci de me recontacter.`;
+  const whatsappMsg = `Bonjour, je suis intéressé(e) par ce bien : ${property.title}${where ? ` (${where})` : ""}. Prix : ${formatPrixPhrase(property)}. Merci de me recontacter.`;
 
   const chars = [
     { label: "Type", value: TYPE_LABELS[property.type] },
     { label: "Statut", value: STATUT_LABELS[property.statut] },
-    { label: "Superficie", value: `${property.superficie} m²` },
-    { label: "Quartier", value: property.quartier },
-    { label: "Ville", value: property.city },
+    { label: "Superficie", value: superficie },
+    {
+      label: property.prix_unite ? `Prix ${property.prix_unite}` : "Prix",
+      value: `${prixLabel(property) === "Prix" ? "" : "Dès "}${formatPropertyPrix(property)}${
+        prixMax ? ` — ${prixMax.charAt(0).toLowerCase()}${prixMax.slice(1)}` : ""
+      }`,
+    },
+    ...(property.quartier ? [{ label: "Quartier", value: property.quartier }] : []),
+    ...(property.city && property.city !== property.quartier ? [{ label: "Ville", value: property.city }] : []),
     { label: "Référence", value: property.id.split("-")[1]?.toUpperCase() ?? property.id.slice(0, 6).toUpperCase() },
     ...Object.entries(property.caracteristiques ?? {}).map(([k, v]) => ({
       label: k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "),
@@ -109,7 +131,7 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
     <>
       <PageHero
         title={property.title}
-        subtitle={`${property.quartier}, ${property.city} · ${property.superficie} m²`}
+        subtitle={property.tagline ?? [where, superficie].filter(Boolean).join(" · ")}
         breadcrumbs={[
           { label: "Accueil", href: "/" },
           { label: "Opportunités", href: "/opportunites" },
@@ -126,22 +148,25 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
-              <p className="text-white/50 text-xs uppercase tracking-[0.2em] mb-2">Prix</p>
+              <p className="text-white/50 text-xs uppercase tracking-[0.2em] mb-2">{prixLabel(property)}</p>
               <p className="font-cormorant text-4xl md:text-5xl font-bold text-gold leading-none">
-                {formatPrix(property.prix)}
+                {formatPropertyPrix(property)}
               </p>
+              {prixMax && <p className="text-white/60 text-sm mt-2">{prixMax}</p>}
             </div>
             <div className="flex flex-wrap gap-3 items-center">
               <PropertyTypeBadge type={property.type} />
               <PropertyStatutBadge statut={property.statut} />
               <span className="bg-white/10 text-white text-xs px-3 py-1.5 flex items-center gap-1.5">
                 <Maximize2 size={12} aria-hidden="true" />
-                {property.superficie} m²
+                {superficie}
               </span>
-              <span className="bg-white/10 text-white text-xs px-3 py-1.5 flex items-center gap-1.5">
-                <MapPin size={12} aria-hidden="true" />
-                {property.quartier}, {property.city}
-              </span>
+              {where && (
+                <span className="bg-white/10 text-white text-xs px-3 py-1.5 flex items-center gap-1.5">
+                  <MapPin size={12} aria-hidden="true" />
+                  {where}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -159,7 +184,19 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
                 Description
               </h2>
               <div className="h-0.5 w-12 bg-gold mb-6" />
-              <p className="text-gray-500 leading-relaxed">{property.description}</p>
+              {property.tagline && (
+                <p className="font-cormorant text-2xl text-navy font-semibold mb-5">
+                  {property.tagline}
+                </p>
+              )}
+              <div className="space-y-4">
+                {property.description
+                  .split(/\n\s*\n/)
+                  .filter((t) => t.trim())
+                  .map((text, i) => (
+                    <p key={i} className="text-gray-500 leading-relaxed">{text}</p>
+                  ))}
+              </div>
             </FadeInUp>
 
             {/* Characteristics table */}
@@ -180,6 +217,7 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
           </div>
 
           {/* Maps */}
+          {mapsUrl && (
           <FadeInUp delay={0.05}>
             <h2 className="font-cormorant text-3xl font-bold text-navy mb-2">Localisation</h2>
             <div className="h-0.5 w-12 bg-gold mb-6" />
@@ -195,9 +233,10 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
             </div>
             <p className="text-gray-400 text-xs mt-2">
               <MapPin size={11} className="inline mr-1" aria-hidden="true" />
-              {property.location ?? property.quartier}, {property.city}, Cameroun
+              {where}, Cameroun
             </p>
           </FadeInUp>
+          )}
 
           {/* Two forms */}
           <FadeInUp delay={0.1}>
@@ -258,15 +297,14 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
                     href={`/opportunites/${p.slug}`}
                     className="group block bg-white border border-gray-100 hover:border-gold/30 hover:shadow-md transition-all duration-300 overflow-hidden"
                   >
-                    <div className="relative aspect-[4/3] bg-cream-dark overflow-hidden">
-                      {p.cover_image && (
-                        <img
-                          src={p.cover_image}
-                          alt={p.title}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <div className="absolute top-3 left-3 flex gap-1.5">
+                    <div className="relative aspect-[4/3] bg-navy overflow-hidden">
+                      <ProjectMedia
+                        src={p.cover_image}
+                        alt={p.title}
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        hoverZoom
+                      />
+                      <div className="absolute top-3 left-3 z-10 flex gap-1.5">
                         <PropertyTypeBadge type={p.type} />
                         <PropertyStatutBadge statut={p.statut} />
                       </div>
@@ -275,12 +313,17 @@ export default async function PropertyDetailPage({ params }: { params: { slug: s
                       <h3 className="font-cormorant text-lg font-bold text-navy mb-1 group-hover:text-gold transition-colors line-clamp-2">
                         {p.title}
                       </h3>
-                      <p className="text-gray-400 text-xs flex items-center gap-1 mb-2">
-                        <MapPin size={10} aria-hidden="true" />
-                        {p.quartier}, {p.city}
-                      </p>
+                      {formatPropertyLocation(p) && (
+                        <p className="text-gray-400 text-xs flex items-center gap-1 mb-2">
+                          <MapPin size={10} aria-hidden="true" />
+                          {formatPropertyLocation(p)}
+                        </p>
+                      )}
                       <p className="font-cormorant text-xl font-bold text-gold">
-                        {formatPrix(p.prix)}
+                        {prixLabel(p) !== "Prix" && (
+                          <span className="text-gray-400 text-xs font-sans font-normal">Dès </span>
+                        )}
+                        {formatPropertyPrix(p)}
                       </p>
                     </div>
                   </Link>

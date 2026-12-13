@@ -21,6 +21,12 @@ export interface Project {
   order_index: number;
   created_at: string;
   updated_at: string;
+  /** Phrase d'accroche affichée en gras avant la description. */
+  tagline?: string;
+  /** Complément du prix, ex. "/ mois" pour une cotisation mensuelle. */
+  prix_suffix?: string;
+  /** Points clés personnalisés (remplacent ceux calculés automatiquement). */
+  highlights?: string[];
 }
 
 export interface Property {
@@ -42,6 +48,16 @@ export interface Property {
   caracteristiques: Record<string, unknown>;
   featured: boolean;
   order_index: number;
+  /** Phrase d'accroche (affichée sous le titre). */
+  tagline?: string;
+  /** Unité du prix, ex. "/ m²" pour un prix au mètre carré. */
+  prix_unite?: string;
+  /** Prix maximum : le prix s'affiche alors en fourchette. */
+  prix_max?: number;
+  /** "À partir de" devant le prix. */
+  prix_a_partir?: boolean;
+  /** Superficie maximum en m² : la superficie s'affiche alors en fourchette. */
+  superficie_max?: number;
 }
 
 export interface Service {

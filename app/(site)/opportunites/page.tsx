@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
 import { MapPin, Maximize2, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FadeInUp } from "@/components/ui/FadeInUp";
 import { PropertyStatutBadge, PropertyTypeBadge } from "@/components/ui/Badge";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { CTASection } from "@/components/sections/CTASection";
 import { createServerClient } from "@/lib/supabase";
-import { formatPrix, getWhatsAppLink, truncate } from "@/lib/utils";
+import { getWhatsAppLink, truncate } from "@/lib/utils";
 import type { Property } from "@/lib/types";
-import { PROPERTIES_DATA, QUARTIERS } from "./_data";
+import {
+  PROPERTIES_DATA,
+  QUARTIERS,
+  formatPropertyLocation,
+  formatPropertyPrix,
+  formatPrixMax,
+  formatPrixPhrase,
+  formatSuperficie,
+  prixLabel,
+} from "./_data";
 import { PropertyFilters } from "./_components/PropertyFilters";
 
 export const metadata: Metadata = {
@@ -68,7 +77,9 @@ async function getProperties(
 // ─── Property card ─────────────────────────────────────────────────────────────
 
 function PropertyCard({ property, index }: { property: Property; index: number }) {
-  const msg = `Bonjour, je suis intéressé(e) par ce bien : ${property.title} (${property.quartier}, ${property.city}). Prix : ${formatPrix(property.prix)}. Merci de me recontacter.`;
+  const where = formatPropertyLocation(property);
+  const prixMax = formatPrixMax(property);
+  const msg = `Bonjour, je suis intéressé(e) par ce bien : ${property.title}${where ? ` (${where})` : ""}. Prix : ${formatPrixPhrase(property)}. Merci de me recontacter.`;
 
   return (
     <FadeInUp delay={index * 0.06}>
@@ -76,29 +87,26 @@ function PropertyCard({ property, index }: { property: Property; index: number }
         {/* Image */}
         <Link
           href={`/opportunites/${property.slug}`}
-          className="block relative aspect-[4/3] overflow-hidden bg-cream-dark shrink-0"
+          className="block relative aspect-[4/5] overflow-hidden bg-navy shrink-0"
+          aria-label={`Voir le bien ${property.title}`}
         >
-          {property.cover_image && (
-            <Image
-              src={property.cover_image}
-              alt={property.title}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/50 to-transparent" />
+          <ProjectMedia
+            src={property.cover_image}
+            alt={property.title}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            hoverZoom
+          />
 
           {/* Badges */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+          <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
             <PropertyTypeBadge type={property.type} />
             <PropertyStatutBadge statut={property.statut} />
           </div>
 
           {/* Surface */}
-          <div className="absolute bottom-3 right-3 bg-black/50 text-white text-xs px-2 py-1 flex items-center gap-1">
-            <Maximize2 size={10} aria-hidden="true" />
-            {property.superficie} m²
+          <div className="absolute bottom-3 right-3 z-10 bg-navy/80 backdrop-blur-sm text-white text-xs px-2.5 py-1.5 flex items-center gap-1.5">
+            <Maximize2 size={11} aria-hidden="true" />
+            {formatSuperficie(property)}
           </div>
         </Link>
 
@@ -110,24 +118,27 @@ function PropertyCard({ property, index }: { property: Property; index: number }
             </h2>
           </Link>
 
-          <div className="flex items-center gap-1.5 text-gray-400 text-xs mb-3">
-            <MapPin size={11} aria-hidden="true" />
-            <span>{property.quartier}, {property.city}</span>
-          </div>
+          {where && (
+            <div className="flex items-center gap-1.5 text-gray-400 text-xs mb-3">
+              <MapPin size={11} aria-hidden="true" />
+              <span>{where}</span>
+            </div>
+          )}
 
-          <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
-            {truncate(property.description, 100)}
+          <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 mb-4 flex-1">
+            {property.tagline ?? truncate(property.description, 120)}
           </p>
 
           {/* Price */}
-          <div className="border-t border-gray-100 pt-4 flex items-center justify-between">
-            <div>
-              <p className="text-gray-400 text-[10px] uppercase tracking-wider">Prix</p>
-              <p className="font-cormorant text-xl font-bold text-gold leading-none">
-                {formatPrix(property.prix)}
+          <div className="border-t border-gray-100 pt-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-gray-400 text-[10px] uppercase tracking-wider">{prixLabel(property)}</p>
+              <p className="font-cormorant text-xl font-bold text-gold leading-tight">
+                {formatPropertyPrix(property)}
               </p>
+              {prixMax && <p className="text-gray-400 text-xs mt-0.5">{prixMax}</p>}
             </div>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-3 shrink-0">
               {/* WhatsApp icon */}
               <a
                 href={getWhatsAppLink(msg)}
