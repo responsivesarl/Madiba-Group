@@ -5,91 +5,17 @@ import { useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import type { Project } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { FadeInUp } from "@/components/ui/FadeInUp";
+import { ProjectMedia } from "@/components/ui/ProjectMedia";
 import { formatPrix } from "@/lib/utils";
+import { PROJECTS_DATA, formatLocation } from "@/app/(site)/projets/_data";
 
-// ─── Fallback data (used before Supabase is populated) ──────────────────────
-
-const SAMPLE: Project[] = [
-  {
-    id: "s1",
-    title: "Résidence Les Bougainvilliers",
-    slug: "residence-les-bougainvilliers",
-    description: "",
-    short_description: "Résidence moderne de 24 appartements à Bonanjo",
-    location: "Bonanjo",
-    city: "Douala",
-    status: "en_cours",
-    progress_percent: 65,
-    surface_totale: 2500,
-    nombre_logements: 24,
-    prix_a_partir: 45000000,
-    cover_image: "",
-    images: [],
-    brochure_url: "",
-    google_maps_url: "",
-    lat: 4.0511,
-    lng: 9.7085,
-    featured: true,
-    order_index: 1,
-    created_at: "2024-01-01",
-    updated_at: "2024-01-01",
-  },
-  {
-    id: "s2",
-    title: "Lotissement Sable Gold",
-    slug: "lotissement-sable-gold",
-    description: "",
-    short_description: "Parcelles viabilisées à Bonamoussadi Sable",
-    location: "Bonamoussadi",
-    city: "Douala",
-    status: "a_venir",
-    progress_percent: 0,
-    surface_totale: 15000,
-    nombre_logements: 0,
-    prix_a_partir: 12000000,
-    cover_image: "",
-    images: [],
-    brochure_url: "",
-    google_maps_url: "",
-    lat: 4.0623,
-    lng: 9.7312,
-    featured: true,
-    order_index: 2,
-    created_at: "2024-01-01",
-    updated_at: "2024-01-01",
-  },
-  {
-    id: "s3",
-    title: "Villa Prestige Makepe",
-    slug: "villa-prestige-makepe",
-    description: "",
-    short_description: "Villa 4 chambres standing à Makepe",
-    location: "Makepe",
-    city: "Douala",
-    status: "livre",
-    progress_percent: 100,
-    surface_totale: 400,
-    nombre_logements: 1,
-    prix_a_partir: 85000000,
-    cover_image: "",
-    images: [],
-    brochure_url: "",
-    google_maps_url: "",
-    lat: 4.0745,
-    lng: 9.7501,
-    featured: true,
-    order_index: 3,
-    created_at: "2024-01-01",
-    updated_at: "2024-01-01",
-  },
-];
+// ─── Fallback : projets du site (utilisés tant que Supabase est vide) ───────
 
 // ─── Project card ─────────────────────────────────────────────────────────────
 
@@ -97,44 +23,52 @@ function ProjectCard({ project: p }: { project: Project }) {
   return (
     <div className="group bg-navy-light overflow-hidden h-full flex flex-col">
       {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden flex-shrink-0">
-        {p.cover_image ? (
-          <Image
-            src={p.cover_image}
-            alt={p.title}
-            fill
-            loading="lazy"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-navy-dark to-navy-light" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/70 to-transparent" />
-        <div className="absolute top-4 left-4">
+      <Link
+        href={`/projets/${p.slug}`}
+        className="block relative aspect-[4/5] overflow-hidden flex-shrink-0"
+        aria-label={`Voir le projet ${p.title}`}
+      >
+        <ProjectMedia
+          src={p.cover_image}
+          alt={p.title}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          hoverZoom
+        />
+        <div className="absolute top-4 left-4 z-10">
           <Badge variant={p.status} />
         </div>
+      </Link>
+
+      {/* Content */}
+      <div className="p-5 flex flex-col flex-1">
+        <h3 className="font-cormorant text-xl font-bold text-white mb-1">
+          {p.title}
+        </h3>
+        {p.tagline && <p className="text-gold/80 text-sm italic mb-2">{p.tagline}</p>}
+        {formatLocation(p) && (
+          <p className="flex items-center gap-1.5 text-white/45 text-xs mb-3">
+            <MapPin size={11} className="shrink-0" />
+            {formatLocation(p)}
+          </p>
+        )}
+        {p.short_description && (
+          <p className="text-white/55 text-sm leading-relaxed line-clamp-3 mb-4">
+            {p.short_description}
+          </p>
+        )}
         {p.prix_a_partir > 0 && (
-          <div className="absolute bottom-4 left-4">
-            <p className="text-[10px] text-white/55 uppercase tracking-wider leading-none mb-0.5">
+          <div className="mb-4">
+            <p className="text-[10px] text-white/45 uppercase tracking-wider leading-none mb-1">
               À partir de
             </p>
             <p className="font-cormorant text-lg font-bold text-gold leading-none">
               {formatPrix(p.prix_a_partir)}
+              {p.prix_suffix && (
+                <span className="text-white/45 text-xs font-sans font-normal"> {p.prix_suffix}</span>
+              )}
             </p>
           </div>
         )}
-      </div>
-
-      {/* Content */}
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-cormorant text-lg font-bold text-white mb-1.5">
-          {p.title}
-        </h3>
-        <p className="flex items-center gap-1.5 text-white/45 text-xs mb-4">
-          <MapPin size={11} className="shrink-0" />
-          {p.location}, {p.city}
-        </p>
 
         {p.progress_percent > 0 && p.progress_percent < 100 && (
           <div className="mb-5">
@@ -166,7 +100,7 @@ function ProjectCard({ project: p }: { project: Project }) {
 // ─── Carousel ─────────────────────────────────────────────────────────────────
 
 export function ProjectsCarousel({ projects }: { projects: Project[] }) {
-  const data = projects.length > 0 ? projects : SAMPLE;
+  const data = projects.length > 0 ? projects : PROJECTS_DATA.filter((p) => p.featured);
   const swiperRef = useRef<SwiperType | null>(null);
 
   return (
@@ -207,6 +141,7 @@ export function ProjectsCarousel({ projects }: { projects: Project[] }) {
           slidesPerView={1}
           a11y={{ enabled: true }}
           onSwiper={(s) => { swiperRef.current = s; }}
+          centerInsufficientSlides
           breakpoints={{
             600: { slidesPerView: 1.5 },
             900: { slidesPerView: 2.2 },

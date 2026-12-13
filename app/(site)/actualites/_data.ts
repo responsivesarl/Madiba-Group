@@ -2,20 +2,6 @@ import type { Article } from "@/lib/types";
 
 export const ARTICLES_DATA: Article[] = [
   {
-    id: "art-1",
-    slug: "lancement-residence-les-bougainvilliers-bonanjo",
-    category: "actualite",
-    title: "Lancement officiel de la Résidence Les Bougainvilliers à Bonanjo",
-    excerpt:
-      "Madiba Group a officiellement lancé son programme phare à Bonanjo. 24 appartements haut de gamme disponibles à partir de 25 millions FCFA. Les premiers acquéreurs bénéficient de conditions préférentielles.",
-    content: "",
-    cover_image: "/images/articles/bougainvilliers-lancement.jpg",
-    published: true,
-    published_at: "2024-03-15T10:00:00Z",
-    author: "Direction Générale, Madiba Group",
-    tags: ["résidence", "lancement", "Bonanjo", "appartement"],
-  },
-  {
     id: "art-2",
     slug: "forum-immobilier-douala-2024",
     category: "evenement",
@@ -56,20 +42,6 @@ export const ARTICLES_DATA: Article[] = [
     published_at: "2024-06-01T11:00:00Z",
     author: "Direction Générale, Madiba Group",
     tags: ["financement", "partenariat", "CFC", "communiqué"],
-  },
-  {
-    id: "art-5",
-    slug: "livraison-lotissement-sable-gold-bonamoussadi",
-    category: "actualite",
-    title: "Livraison réussie du Lotissement Sable Gold à Bonamoussadi",
-    excerpt:
-      "C'est avec fierté que Madiba Group annonce la livraison complète du Lotissement Sable Gold à Bonamoussadi — 45 parcelles viabilisées livrées avec titres fonciers individuels. Une première réussite emblématique pour notre groupe.",
-    content: "",
-    cover_image: "/images/articles/sable-gold-livraison.jpg",
-    published: true,
-    published_at: "2024-01-20T10:00:00Z",
-    author: "Direction Technique, Madiba Group",
-    tags: ["livraison", "lotissement", "Bonamoussadi", "titre foncier"],
   },
   {
     id: "art-6",
